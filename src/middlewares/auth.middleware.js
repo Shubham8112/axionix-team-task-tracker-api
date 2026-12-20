@@ -1,0 +1,30 @@
+import jwt from "jsonwebtoken";
+
+const authenticate = (req,res,next) => {
+    try{
+        const authHeader = req.headers.authorization;
+        if(!authHeader||!authHeader.startsWith("Bearer")){
+            return res.status(401).json({
+                success:false,
+                messsage:"Access denied. No token provided",
+            });
+        }
+
+        const token = authHeader.split(" ")[1];
+
+        const decoded = jwt.verify(token, process.env.JWT_SECRET);
+
+        req.user = {
+            userId: decoded.userId,
+        }
+
+        next();
+    }catch(error){
+        return res.status(401).json({
+            success: false,
+            messsage: "Invalid or expired token",
+        });
+    }
+};
+
+export default authenticate;
